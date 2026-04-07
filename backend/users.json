@@ -1,0 +1,9 @@
+[
+  {
+    "id": "nurse_001",
+    "name": "Nurse Priya",
+    "email": "nurse@lifecare.com",
+    "password": "Staff@123",
+    "role": "nurse"
+  }
+]
