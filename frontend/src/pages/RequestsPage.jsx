@@ -12,6 +12,7 @@ export default function RequestsPage() {
   const [stats,    setStats]    = useState(null);
   const [loading,  setLoading]  = useState(true);
   const [filter,   setFilter]   = useState('all');
+  const [selected, setSelected] = useState(null);
   const { toast, showToast, hideToast } = useToast();
 
   const fetchData = useCallback(async () => {
@@ -41,7 +42,7 @@ export default function RequestsPage() {
 
   const FILTER_OPTS = [
     { key: 'all',        label: 'All' },
-    { key: 'Pending',    label: 'Pending' },
+     { key: 'Pending',    label: 'Pending' },
     { key: 'Processing', label: 'Processing' },
     { key: 'Notified',   label: 'Notified' },
     { key: 'Fulfilled',  label: 'Fulfilled' },
@@ -49,7 +50,7 @@ export default function RequestsPage() {
   ];
 
   return (
-    <div>
+    <div style={{ position: 'relative' }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
       {/* Header */}
@@ -60,24 +61,16 @@ export default function RequestsPage() {
             All requests sent to Blood Bank (Velachery, Chennai)
           </p>
         </div>
-        <button
-          onClick={fetchData}
-          style={{
-            padding: '8px 16px', background: 'white',
-            border: '1px solid var(--border)', borderRadius: '8px',
-            fontSize: '0.8rem', fontWeight: 600, color: '#1a4a6b', cursor: 'pointer',
-          }}
-        >
-          ↺ Refresh
-        </button>
+       
       </div>
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-        <StatCard icon="📋" value={stats?.total ?? '—'}     label="Total Requests"   color="#1a4a6b" loading={loading} />
-        <StatCard icon="⏳" value={stats?.pending ?? '—'}   label="Pending"          color="#e65100" loading={loading} />
-        <StatCard icon="⚙️" value={stats?.processing ?? '—'} label="Processing"      color="#1565c0" loading={loading} />
-        <StatCard icon="✅" value={stats?.fulfilled ?? '—'} label="Fulfilled"        color="#2d6a4f" loading={loading} />
+        <StatCard icon="📋" value={stats?.total      ?? '—'} label="Total Requests" color="#1a4a6b" loading={loading} />
+        <StatCard icon="⏳" value={stats?.pending    ?? '—'} label="Pending"        color="#e65100" loading={loading} />
+        <StatCard icon="❌" value={stats?.rejected   ?? '—'} label="Rejected"       color="#c62828" loading={loading} />
+        <StatCard icon="⚙️" value={stats?.processing ?? '—'} label="Processing"     color="#1565c0" loading={loading} />
+        <StatCard icon="✅" value={stats?.fulfilled  ?? '—'} label="Fulfilled"      color="#2d6a4f" loading={loading} />
       </div>
 
       {/* Filter pills */}
@@ -87,16 +80,11 @@ export default function RequestsPage() {
             key={opt.key}
             onClick={() => setFilter(opt.key)}
             style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              border: '1.5px solid',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.15s',
+              padding: '6px 14px', borderRadius: '20px', border: '1.5px solid',
+              fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s',
               borderColor: filter === opt.key ? '#1a4a6b' : 'var(--border)',
-              background: filter === opt.key ? '#1a4a6b' : 'white',
-              color: filter === opt.key ? 'white' : 'var(--text-muted)',
+              background:  filter === opt.key ? '#1a4a6b' : 'white',
+              color:       filter === opt.key ? 'white'   : 'var(--text-muted)',
             }}
           >
             {opt.label}
@@ -104,104 +92,181 @@ export default function RequestsPage() {
         ))}
       </div>
 
-      {/* Request list */}
+      {/* Table */}
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px', color: '#9aacba' }}>
           <div style={{ fontSize: '2rem', marginBottom: '10px' }}>⏳</div>
           Loading requests...
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{
-          textAlign: 'center', padding: '60px', background: 'white',
-          borderRadius: '14px', border: '1px solid var(--border)', color: '#9aacba',
-        }}>
+        <div style={{ textAlign: 'center', padding: '60px', background: 'white', borderRadius: '14px', border: '1px solid var(--border)', color: '#9aacba' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '10px' }}>📭</div>
           No {filter !== 'all' ? filter.toLowerCase() + ' ' : ''}requests found.
         </div>
       ) : (
-        <div style={{ display: 'grid', gap: '10px' }}>
-          {filtered.map(req => (
-            <RequestCard key={req._id} request={req} />
+        <div style={{ background: 'white', borderRadius: '14px', border: '1px solid var(--border)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+          {/* Table Head */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1.8fr 0.8fr 0.8fr 0.9fr 1.1fr 1.2fr 0.6fr',
+            padding: '10px 18px',
+            background: '#f0f5fb',
+            borderBottom: '1.5px solid var(--border)',
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            color: '#5a6a7a',
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            gap: '8px',
+          }}>
+            <div>Patient</div>
+            <div>Blood</div>
+            <div>Units</div>
+            <div>Status</div>
+            <div>Location</div>
+            <div>Date & Time</div>
+            <div style={{ textAlign: 'center' }}>Details</div>
+          </div>
+
+          {/* Rows */}
+          {filtered.map((req, idx) => (
+            <RequestRow
+              key={req._id}
+              request={req}
+              idx={idx}
+              onView={() => setSelected(req)}
+            />
           ))}
         </div>
+      )}
+
+      {/* Detail Drawer */}
+      {selected && (
+        <RequestDrawer request={selected} onClose={() => setSelected(null)} />
       )}
     </div>
   );
 }
 
-function RequestCard({ request: r }) {
-  const [expanded, setExpanded] = useState(false);
+function RequestRow({ request: r, idx, onView }) {
+  const [hovered, setHovered] = useState(false);
 
   return (
-    <div style={{
-      background: 'white',
-      borderRadius: '12px',
-      border: `1px solid ${expanded ? '#b5cce8' : 'var(--border)'}`,
-      boxShadow: expanded ? 'var(--shadow-md)' : 'var(--shadow-sm)',
-      overflow: 'hidden',
-      transition: 'all 0.2s',
-    }}>
-      {/* Main row */}
-      <div
-        onClick={() => setExpanded(v => !v)}
-        style={{
-          padding: '14px 18px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-          cursor: 'pointer',
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={{ fontSize: '1.5rem', flexShrink: 0 }}>🩸</span>
-        <div style={{ flex: 1, minWidth: '160px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>{r.patientName}</span>
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '1.8fr 0.8fr 0.8fr 0.9fr 1.1fr 1.2fr 0.6fr',
+        padding: '12px 18px',
+        gap: '8px',
+        alignItems: 'center',
+        borderBottom: '1px solid #f0f4f8',
+        background: hovered ? '#f7fbff' : 'white',
+        transition: 'background 0.15s',
+      }}
+    >
+      {/* Patient */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{
+          width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
+          background: 'linear-gradient(135deg, #fff0f0, #fecdd3)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem',
+        }}>🩸</div>
+        <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#1a2e44' }}>{r.patientName}</div>
+      </div>
+
+      {/* Blood Group */}
+      <div><BloodGroupBadge group={r.bloodGroup} /></div>
+
+      {/* Units */}
+      <div style={{ fontSize: '0.82rem', color: '#5a6a7a' }}>💉 {r.requiredUnits}</div>
+
+      {/* Status */}
+      <div><StatusBadge status={r.status} /></div>
+
+      {/* Location */}
+      <div style={{ fontSize: '0.8rem', color: '#5a6a7a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        📍 {r.location}
+      </div>
+
+      {/* Date */}
+      <div style={{ fontSize: '0.78rem', color: '#9aacba' }}>
+        🕐 {new Date(r.createdAt).toLocaleString()}
+      </div>
+
+      {/* View */}
+      <div style={{ textAlign: 'center' }}>
+        <button
+          onClick={onView}
+          style={{
+            padding: '5px 10px', borderRadius: '7px',
+            border: '1.5px solid #b5cce8', background: 'white',
+            color: '#1a4a6b', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+          }}
+        >
+          👁 View
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Request Detail Drawer ──────────────────────────────────────────────────────
+function RequestDrawer({ request: r, onClose }) {
+  return (
+    <>
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 200 }} />
+      <div style={{
+        position: 'fixed', top: 0, right: 0, height: '100vh',
+        width: '360px', background: 'white', zIndex: 201,
+        boxShadow: '-8px 0 32px rgba(0,0,0,0.15)',
+        display: 'flex', flexDirection: 'column', overflowY: 'auto',
+      }}>
+        {/* Header */}
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid #e8f0f8', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f0f5fb' }}>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: '1rem', color: '#1a4a6b' }}>Request Details</div>
+            <div style={{ fontSize: '0.75rem', color: '#9aacba', marginTop: '2px' }}>Full request information</div>
+          </div>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: '1.3rem', cursor: 'pointer', color: '#5a6a7a' }}>✕</button>
+        </div>
+
+        {/* Icon + Name */}
+        <div style={{ padding: '24px', textAlign: 'center', borderBottom: '1px solid #f0f4f8' }}>
+          <div style={{
+            width: '64px', height: '64px', borderRadius: '50%', margin: '0 auto 12px',
+            background: 'linear-gradient(135deg, #fff0f0, #fecdd3)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem',
+          }}>🩸</div>
+          <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1a2e44', marginBottom: '6px' }}>{r.patientName}</div>
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <BloodGroupBadge group={r.bloodGroup} />
             <StatusBadge status={r.status} />
           </div>
-          <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-            <span>💉 {r.requiredUnits} units</span>
-            <span>📍 {r.location}</span>
-            <span>🕐 {new Date(r.createdAt).toLocaleString()}</span>
-          </div>
         </div>
-        <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', flexShrink: 0 }}>
-          {expanded ? '▲' : '▼'}
-        </span>
-      </div>
 
-      {/* Expanded details */}
-      {expanded && (
-        <div style={{
-          borderTop: '1px solid var(--border-light)',
-          padding: '14px 18px',
-          background: '#f7fafc',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-          gap: '10px',
-        }}>
+        {/* Details */}
+        <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {[
-            { label: 'Request ID',    value: r._id?.toString().slice(-8) + '...' },
-            { label: 'Blood Group',   value: r.bloodGroup },
-            { label: 'Units Needed',  value: r.requiredUnits },
-            { label: 'Hospital Lat',  value: r.hospitalLat },
-            { label: 'Hospital Lon',  value: r.hospitalLon },
-            { label: 'BB Request ID', value: r.bbRequestId || 'Pending connection' },
-            { label: 'Status',        value: r.status },
-            { label: 'Created',       value: new Date(r.createdAt).toLocaleString() },
+            { label: 'Request ID',    value: r._id?.toString().slice(-10),           icon: '🆔' },
+            { label: 'Blood Group',   value: r.bloodGroup,                            icon: '🩸' },
+            { label: 'Units Needed',  value: `${r.requiredUnits} units`,              icon: '💉' },
+            { label: 'Location',      value: r.location,                              icon: '📍' },
+            { label: 'Status',        value: r.status,                                icon: '📋' },
+            { label: 'BB Request ID', value: r.bbRequestId || 'Pending connection',   icon: '🏥' },
+            { label: 'Created At',    value: new Date(r.createdAt).toLocaleString(),  icon: '🕐' },
           ].map(item => (
-            <div key={item.label}>
-              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#5a6a7a', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>
-                {item.label}
-              </div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#1a202c' }}>
-                {item.value}
+            <div key={item.label} style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '11px 13px', background: '#f7fafc', borderRadius: '10px', border: '1px solid #e8f0f8' }}>
+              <span style={{ fontSize: '1rem', flexShrink: 0 }}>{item.icon}</span>
+              <div>
+                <div style={{ fontSize: '0.67rem', fontWeight: 700, color: '#9aacba', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>{item.label}</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#1a2e44', wordBreak: 'break-all' }}>{item.value}</div>
               </div>
             </div>
           ))}
         </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }

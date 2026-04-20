@@ -4,9 +4,9 @@ import { useAuth } from '../context/AuthContext.jsx';
 import styles from './Layout.module.css';
 
 const NAV = [
-  { to: '/',         label: 'Dashboard',           icon: '🏠' },
-  { to: '/patients', label: 'Patients',        icon: '🧑‍🦽' },
-  { to: '/requests', label: 'Blood Requests',  icon: '🩸' },
+  { to: '/dashboard',           label: 'Dashboard',      icon: '🏠' },
+  { to: '/dashboard/patients',  label: 'Patients',       icon: '🧑‍🦽' },
+  { to: '/dashboard/requests',  label: 'Blood Requests', icon: '🩸' },
 ];
 
 export default function Layout() {
@@ -36,7 +36,7 @@ export default function Layout() {
             <NavLink
               key={to}
               to={to}
-              end={to === '/'}
+              end={to === '/dashboard'}
               className={({ isActive }) =>
                 `${styles.navItem} ${isActive ? styles.active : ''}`
               }

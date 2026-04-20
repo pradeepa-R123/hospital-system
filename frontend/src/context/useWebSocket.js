@@ -1,7 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
 
-const WS_URL = `ws://localhost:4001`;
-
 export function useWebSocket(onMessage) {
   const ws        = useRef(null);
   const reconnect = useRef(null);
@@ -10,7 +8,9 @@ export function useWebSocket(onMessage) {
   const connect = useCallback(() => {
     if (dead.current) return;
     try {
-      ws.current = new WebSocket(WS_URL);
+      // ✅ Dynamic host — works on laptop, mobile, any device
+      const host = window.location.hostname;
+      ws.current = new WebSocket(`ws://${host}:4001`);
 
       ws.current.onopen = () => {
         console.log('WS connected');

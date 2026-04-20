@@ -20,7 +20,7 @@ export default function LoginPage() {
     try {
       const { data } = await axios.post('/api/auth/login', form);
       login(data.user, data.token);
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true }); // ✅ Fixed: go to dashboard after login
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please try again.');
     } finally {
@@ -34,7 +34,7 @@ export default function LoginPage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'linear-gradient(135deg, #0d2137 0%, #1a4a6b 50%, #2563a0 100%)',
+  background: 'linear-gradient(135deg, #a4b8d1 0%, #e1e9f3 50%, #c7d1df 100%)',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -44,6 +44,33 @@ export default function LoginPage() {
         backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
         backgroundSize: '40px 40px',
       }} />
+
+      {/* ✅ Back to Landing Page button */}
+      <button
+        onClick={() => navigate('/')}
+        style={{
+          position: 'absolute',
+          top: '20px',
+          left: '20px',
+          background: 'lightgray',
+          color: '#3b3a3a',
+          border: '1px solid rgba(255,255,255,0.25)',
+          borderRadius: '9px',
+          padding: '8px 16px',
+          fontSize: '0.83rem',
+          fontWeight: 600,
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          zIndex: 10,
+          transition: 'background 0.18s',
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
+      >
+        ← Back to Home
+      </button>
 
       <div style={{
         background: 'white',
@@ -130,18 +157,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Demo credentials */}
-        <div style={{
-          marginTop: '24px', padding: '14px 16px',
-          background: '#f7fafc', borderRadius: '10px',
-          border: '1px solid #d1dce8', fontSize: '0.78rem', color: '#5a6a7a',
-        }}>
-          <strong style={{ color: '#1a4a6b', display: 'block', marginBottom: '4px' }}>
-            🔑 Demo Credentials
-          </strong>
-          📧 nurse@lifecare.com<br />
-          🔒 Staff@123
-        </div>
+        
       </div>
     </div>
   );
@@ -166,4 +182,5 @@ const inputStyle = {
   color: '#1a202c',
   background: 'white',
   transition: 'border-color 0.2s',
+  boxSizing: 'border-box',
 };

@@ -28,7 +28,7 @@ export default function HomePage() {
   useEffect(() => { fetchAll(); }, []);
 
   useWebSocket(msg => {
-    if (['NEW_PATIENT','UPDATE_PATIENT','BLOOD_REQUEST_SENT'].includes(msg.type)) {
+    if (['NEW_PATIENT', 'UPDATE_PATIENT', 'BLOOD_REQUEST_SENT'].includes(msg.type)) {
       fetchAll();
     }
   });
@@ -36,11 +36,11 @@ export default function HomePage() {
   return (
     <div>
       {/* ── Stats ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-        <StatCard icon="🧑‍🦽" value={patientStats?.total    ?? '—'} label="Total Patients"      color="#1a4a6b" loading={loading} />
-        <StatCard icon="⏳"    value={patientStats?.pending  ?? '—'} label="Blood Req. Pending"  color="#e65100" loading={loading} />
-        <StatCard icon="✅"    value={patientStats?.sent     ?? '—'} label="Requests Sent"       color="#2d6a4f" loading={loading} />
-        <StatCard icon="🚨"    value={patientStats?.critical ?? '—'} label="Critical Patients"   color="#c62828" loading={loading} />
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', textAlign: 'center', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
+        <StatCard icon="🧑‍🦽" value={patientStats?.total    ?? '—'} label="Total Patients"         color="#1a4a6b" loading={loading} />
+        <StatCard icon="⏳"    value={patientStats?.pending  ?? '—'} label="Blood Requests Pending" color="#e65100" loading={loading} />
+        <StatCard icon="✅"    value={patientStats?.sent     ?? '—'} label="Requests Sent"          color="#2d6a4f" loading={loading} />
+      
       </div>
 
       {/* ── Quick Actions ── */}
@@ -49,9 +49,8 @@ export default function HomePage() {
       </h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
         {[
-          { icon: '🧑‍🦽', title: 'View All Patients', desc: 'Browse and manage 25 patients',    path: '/patients', color: '#e3f2fd', border: '#bbdefb', text: '#1565c0' },
-          { icon: '🩸', title: 'Request Blood',      desc: 'Send urgent request to blood bank', path: '/patients', color: '#fff5f5', border: '#fecdd3', text: '#c62828' },
-          { icon: '📋', title: 'Blood Requests',     desc: 'Track all requests sent',           path: '/requests', color: '#e8f5e9', border: '#a7d7c5', text: '#2d6a4f' },
+          { icon: '🩸', title: 'Request Blood',      desc: 'Send urgent request to blood bank',  path: '/dashboard/patients', color: '#fff5f5', border: '#fecdd3', text: '#c62828' },
+          { icon: '📋', title: 'Blood Requests',     desc: 'Track all requests sent',            path: '/dashboard/requests', color: '#e8f5e9', border: '#a7d7c5', text: '#2d6a4f' },
         ].map(card => (
           <div
             key={card.path + card.title}
@@ -62,10 +61,17 @@ export default function HomePage() {
               borderRadius: '12px',
               padding: '16px',
               cursor: 'pointer',
+              textAlign: 'center',
               transition: 'transform 0.15s, box-shadow 0.15s',
             }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.10)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
+            onMouseEnter={e => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.10)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.transform = 'none';
+              e.currentTarget.style.boxShadow = 'none';
+            }}
           >
             <div style={{ fontSize: '1.5rem', marginBottom: '6px' }}>{card.icon}</div>
             <div style={{ fontWeight: 700, color: card.text, fontSize: '0.88rem' }}>{card.title}</div>

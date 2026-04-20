@@ -1,0 +1,9 @@
+# Query: All requests sent to Blood Bank (Velachery, Chennai
+# ContextLines: 1
+
+1 result - 1 file
+
+frontend\src\pages\RequestsPage.jsx:
+  59            <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: '2px' }}>
+  60:             All requests sent to Blood Bank
+  61            </p>
